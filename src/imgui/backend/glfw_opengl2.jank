@@ -3,16 +3,71 @@
             "imgui_impl_glfw.h"
             "imgui_impl_opengl2.h"))
 
+(cpp/raw "
+namespace imgui::backend::glfw_opengl2
+{
+static void glfw_error_callback(int error, const char* description)
+{
+    fprintf(stderr, \"GLFW Error %d: %s\\n\", error, description);
+}
+}")
+
+(defn- init []
+  (cpp/glfwSetErrorCallback cpp/imgui.backend.glfw_opengl2.glfw_error_callback)
+  (when (cpp/! (cpp/glfwInit))
+    ;; TODO
+    ))
+
 (defn- create-window
   [width height name]
-  (->> (cpp/glfwCreateWindow width height name cpp/nullptr cpp/nullptr)
-       (cpp/box)))
+  (let [window (cpp/glfwCreateWindow width height name cpp/nullptr cpp/nullptr)]
+    (when (cpp/! window)
+      ;; TODO
+      )
+    (cpp/box window)))
 
-(defn run [{:keys [name width height frame-rate]
-            :or   {name "" width 200 height 200}}
-           app]
-  (cpp/glfwInit)
-  (let [window (cpp/unbox (:* GLFWwindow) (create-window width height name))]
+(defn- wait-for-event [^(:* GLFWwindow) window max-time]
+  (if (infinite? max-time)
+    (cpp/glfwWaitEvents)
+    (cpp/glfwWaitEventsTimeout max-time)))
+
+(defn- clear [^(:* GLFWwindow) window r g b a]
+  (let [width  (cpp/int 0)
+        height (cpp/int 0)]
+    (cpp/glfwGetFramebufferSize window (cpp/& width) (cpp/& height))
+    (cpp/glViewport 0 0 width height)
+    (cpp/glClearColor 0.0 0.0 0.0 1.0)
+    (cpp/glClear cpp/GL_COLOR_BUFFER_BIT)))
+
+(defn- shutdown [^(:* GLFWwindow) window]
+  (cpp/ImGui_ImplOpenGL2_Shutdown)
+  (cpp/ImGui_ImplGlfw_Shutdown)
+  (cpp/ImGui.DestroyContext)
+  (cpp/glfwDestroyWindow window)
+  (cpp/glfwTerminate))
+
+(defn draw-fps []
+  (let [viewport (cpp/ImGui.GetMainViewport)
+        draw     (cpp/ImGui.GetForegroundDrawList)
+        text     (format "FPS: {:.1f}" (.-Framerate (cpp/ImGui.GetIO)))
+        [w h]    [(.-x (.-Size viewport)) (.-y (.-Size viewport))]
+        tw       (.-x (cpp/ImGui.CalcTextSize text))
+        pos      (cpp/ImVec2. (- w tw 10) 10)]
+    (.AddText draw pos cpp/IM_COL32_WHITE text)))
+
+(defn run
+  "Run the application, blocking until the window is closed.
+
+  When :idle-frame-rate is specified, it is used as a target for the
+  frame rate when there are no incoming events. Otherwise, the
+  application will re-render at the monitor refresh rate at all
+  times."
+  [{:keys [name width height clear-color idle-frame-rate show-fps?]
+    :or   {name "" width 200 height 200 clear-color [0.0 0.0 0.0 1.0]}}
+   app]
+  (init)
+  (let [window* (create-window width height name)
+        window  (cpp/unbox (:* GLFWwindow) window*)]
     ;; setup GLFW
     (cpp/glfwMakeContextCurrent window)
     (cpp/glfwSwapInterval 1)
@@ -23,29 +78,25 @@
     (cpp/ImGui_ImplOpenGL2_Init)
     ;; frame loop
     (while (cpp/! (cpp/glfwWindowShouldClose window))
-      (let [start-time (cpp/std.chrono.system_clock.now)
-            width      (cpp/int 0)
-            height     (cpp/int 0)]
-        ;; poll events
-        (cpp/glfwPollEvents)
+      (let [frame-start (cpp/glfwGetTime)]
         ;; setup frame in imgui backend
         (cpp/ImGui_ImplOpenGL2_NewFrame)
         (cpp/ImGui_ImplGlfw_NewFrame)
         (cpp/ImGui.NewFrame)
         ;; call user code
         (app)
+        (when show-fps? (draw-fps))
         ;; render the frame
         (cpp/ImGui.Render)
-        (cpp/glfwGetFramebufferSize window (cpp/& width) (cpp/& height))
-        (cpp/glViewport 0 0 width height)
-        (cpp/glClearColor 0.0 0.0 0.0 1.0)
-        (cpp/glClear cpp/GL_COLOR_BUFFER_BIT)
+        (apply clear window* clear-color)
         (cpp/ImGui_ImplOpenGL2_RenderDrawData (cpp/ImGui.GetDrawData))
         (cpp/glfwMakeContextCurrent window)
         (cpp/glfwSwapBuffers window)
-        ;; wait to render the next frame
-        (when frame-rate
-          (let [frame-time-us (int (/ 1e6 frame-rate))
-                deadline      (cpp/+ start-time (cpp/std.chrono.microseconds frame-time-us))]
-            (cpp/std.this_thread.sleep_until deadline)))))
-    (cpp/glfwTerminate)))
+        ;; poll events, maybe idle
+        (let [frame-end      (cpp/glfwGetTime)
+              frame-time     (- frame-end frame-start)
+              tgt-frame-time (if idle-frame-rate
+                               (/ 1.0 idle-frame-rate)
+                               0.0)]
+          (wait-for-event window* (max 0.0 (- tgt-frame-time frame-time))))))
+    (shutdown window*)))

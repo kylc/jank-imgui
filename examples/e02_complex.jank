@@ -90,8 +90,9 @@
 
 (defn -main [& args]
   (backend/run
-    {:name       "e02-complex"
-     :width      400
-     :height     600
-     :frame-rate 60}
+    {:name            "e02-complex"
+     :width           400
+     :height          600
+     :idle-frame-rate 10
+     :show-fps?       true}
     #'root))
