@@ -4,4 +4,5 @@
             :task (exec 'quickdoc.api/quickdoc)
             :exec-args {:github/repo "https://github.com/kylc/jank-imgui"
                         :source-paths ["src/imgui/ui.jank"
+                                       "src/imgui/plot.jank"
                                        "src/imgui/backend/glfw_opengl2.jank"]}}}}

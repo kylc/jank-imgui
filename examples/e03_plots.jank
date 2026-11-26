@@ -1,0 +1,30 @@
+(ns e03-plots
+  (:require
+   [imgui.ui :as ui]
+   [imgui.plot :as p]
+   [imgui.backend.glfw-opengl2 :as backend])
+  (:include "numbers"))
+
+(defn init []
+  (p/create-context))
+
+(defn root []
+  (ui/with-window {:name "e03-plots"
+                   :pos  [0 0]
+                   :size (ui/display-size)}
+    (p/with-plot {:title "my plot" :size [-1.0 -1.0]}
+      (let [xs (range 0.0 (* 2.0 cpp/std.numbers.pi) 0.1)
+            ys (mapv #(cpp/sin %) xs)
+            zs (mapv #(cpp/cos %) xs)]
+        (p/plot-line {:label "sin(x)" :xs xs :ys ys})
+        (p/plot-line {:label "cos(x)" :xs xs :ys zs})))))
+
+(defn -main [& args]
+  (backend/run
+    {:name            "e03-plots"
+     :width           400
+     :height          400
+     :idle-frame-rate 1.0
+     :show-fps?       true
+     :on-init         #'init}
+    #'root))

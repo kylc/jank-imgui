@@ -5,7 +5,8 @@
             :url  "https://www.mozilla.org/en-US/MPL/2.0/"}
   :dependencies [[org.jank-lang.commons/imgui-glfw-sys "2026.10-1"]
                  [org.jank-lang.commons/imgui-opengl2-sys "2026.10-1"]
-                 [org.jank-lang.commons/imgui-sys "2026.10-1"]]
+                 [org.jank-lang.commons/imgui-sys "2026.10-1"]
+                 [org.jank-lang.commons/implot-sys "2026.10-1"]]
   :plugins [[org.jank-lang/lein-jank "2026.11-1"]]
   :middleware [leiningen.jank/middleware]
   :source-paths ["src" "examples"]

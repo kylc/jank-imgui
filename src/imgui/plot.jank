@@ -1,0 +1,31 @@
+(ns imgui.plot
+  (:require [imgui.ui :as ui])
+  (:include "implot.h"))
+
+(defn create-context []
+  (cpp/ImPlot.CreateContext)
+  nil)
+
+(defn begin-plot [{:keys [title size]
+                   :or   {title "" size [0.0 0.0]}}]
+  (cpp/ImPlot.BeginPlot title (ui/vec2 size)))
+
+(defn end-plot []
+  (cpp/ImPlot.EndPlot))
+
+(defmacro with-plot [attrs & body]
+  `(let [open?# (begin-plot ~attrs)]
+     (when open?#
+       ~@body
+       (end-plot))
+     open?#))
+
+(defn plot-line [{:keys [label xs ys]
+                  :or   {label ""}}]
+  (let [;; TODO: does this cause a copy even when xs/ys are already double arrays?
+        xs-arr (double-array xs)
+        ys-arr (double-array ys)
+        sz     (min (alength xs-arr) (alength ys-arr))
+        xs*    (if (pos? sz) (cpp/& (aget xs-arr 0)) cpp/nullptr)
+        ys*    (if (pos? sz) (cpp/& (aget ys-arr 0)) cpp/nullptr)]
+    (cpp/ImPlot.PlotLine label xs* ys* sz)))

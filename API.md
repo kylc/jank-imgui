@@ -1,6 +1,13 @@
 # Table of contents
 -  [`imgui.backend.glfw-opengl2`](#imgui.backend.glfw-opengl2) 
-    -  [`run`](#imgui.backend.glfw-opengl2/run)
+    -  [`draw-fps`](#imgui.backend.glfw-opengl2/draw-fps)
+    -  [`run`](#imgui.backend.glfw-opengl2/run) - Run the application, blocking until the window is closed.
+-  [`imgui.plot`](#imgui.plot) 
+    -  [`begin-plot`](#imgui.plot/begin-plot)
+    -  [`create-context`](#imgui.plot/create-context)
+    -  [`end-plot`](#imgui.plot/end-plot)
+    -  [`plot-line`](#imgui.plot/plot-line)
+    -  [`with-plot`](#imgui.plot/with-plot)
 -  [`imgui.ui`](#imgui.ui) 
     -  [`begin`](#imgui.ui/begin) - Push a new window to the stack.
     -  [`begin-child`](#imgui.ui/begin-child)
@@ -53,12 +60,73 @@
 
 
 
-## <a name="imgui.backend.glfw-opengl2/run">`run`</a>
+## <a name="imgui.backend.glfw-opengl2/draw-fps">`draw-fps`</a>
 ``` clojure
-(run {:keys [name width height frame-rate], :or {name "", width 200, height 200}} app)
+(draw-fps)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/backend/glfw_opengl2.jank#L11-L51">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/backend/glfw_opengl2.jank#L49-L56">Source</a></sub></p>
+
+## <a name="imgui.backend.glfw-opengl2/run">`run`</a>
+``` clojure
+(run
+ {:keys [name width height clear-color idle-frame-rate show-fps? on-init],
+  :or {name "", width 200, height 200, clear-color [0.0 0.0 0.0 1.0]},
+  :as opts}
+ app)
+```
+Function.
+
+Run the application, blocking until the window is closed.
+
+  When :idle-frame-rate is specified, it is used as a target for the
+  frame rate when there are no incoming events. Otherwise, the
+  application will re-render at the monitor refresh rate at all
+  times.
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/backend/glfw_opengl2.jank#L58-L104">Source</a></sub></p>
+
+-----
+# <a name="imgui.plot">imgui.plot</a>
+
+
+
+
+
+
+## <a name="imgui.plot/begin-plot">`begin-plot`</a>
+``` clojure
+(begin-plot {:keys [title size], :or {title "", size [0.0 0.0]}})
+```
+Function.
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/plot.jank#L9-L11">Source</a></sub></p>
+
+## <a name="imgui.plot/create-context">`create-context`</a>
+``` clojure
+(create-context)
+```
+Function.
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/plot.jank#L5-L7">Source</a></sub></p>
+
+## <a name="imgui.plot/end-plot">`end-plot`</a>
+``` clojure
+(end-plot)
+```
+Function.
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/plot.jank#L13-L14">Source</a></sub></p>
+
+## <a name="imgui.plot/plot-line">`plot-line`</a>
+``` clojure
+(plot-line {:keys [label xs ys], :or {label ""}})
+```
+Function.
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/plot.jank#L23-L31">Source</a></sub></p>
+
+## <a name="imgui.plot/with-plot">`with-plot`</a>
+``` clojure
+(with-plot attrs & body)
+```
+Macro.
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/plot.jank#L16-L21">Source</a></sub></p>
 
 -----
 # <a name="imgui.ui">imgui.ui</a>
@@ -70,40 +138,40 @@ Function.
 
 ## <a name="imgui.ui/begin">`begin`</a>
 ``` clojure
-(begin {:keys [name pos size collapsed? min-size max-size bg-alpha window-flags], :or {name ""}})
+(begin {:keys [name pos size collapsed? min-size max-size bg-alpha window-flags]})
 ```
 Function.
 
 Push a new window to the stack.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L71-L82">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L71-L83">Source</a></sub></p>
 
 ## <a name="imgui.ui/begin-child">`begin-child`</a>
 ``` clojure
 (begin-child {:keys [name size child-flags window-flags], :or {name "", size [0.0 0.0]}, :as attrs})
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L115-L123">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L116-L124">Source</a></sub></p>
 
 ## <a name="imgui.ui/begin-combo">`begin-combo`</a>
 ``` clojure
 (begin-combo {:keys [label preview-value], :or {preview-value ""}})
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L179-L181">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L180-L182">Source</a></sub></p>
 
 ## <a name="imgui.ui/bullet">`bullet`</a>
 ``` clojure
 (bullet)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L169-L170">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L170-L171">Source</a></sub></p>
 
 ## <a name="imgui.ui/button">`button`</a>
 ``` clojure
 (button {:keys [label size on-click], :or {label "", size [0.0 0.0]}})
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L145-L150">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L146-L151">Source</a></sub></p>
 
 ## <a name="imgui.ui/calc-text-size">`calc-text-size`</a>
 ``` clojure
@@ -117,7 +185,7 @@ Function.
 (checkbox {:keys [label checked?]})
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L155-L158">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L156-L159">Source</a></sub></p>
 
 ## <a name="imgui.ui/content-region-avail">`content-region-avail`</a>
 ``` clojure
@@ -145,7 +213,7 @@ Function.
 (dummy size)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L248-L249">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L249-L250">Source</a></sub></p>
 
 ## <a name="imgui.ui/end">`end`</a>
 ``` clojure
@@ -154,49 +222,49 @@ Function.
 Function.
 
 Pop the current window from the stack.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L84-L87">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L85-L88">Source</a></sub></p>
 
 ## <a name="imgui.ui/end-child">`end-child`</a>
 ``` clojure
 (end-child)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L125-L127">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L126-L128">Source</a></sub></p>
 
 ## <a name="imgui.ui/end-combo">`end-combo`</a>
 ``` clojure
 (end-combo)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L183-L184">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L184-L185">Source</a></sub></p>
 
 ## <a name="imgui.ui/input-text">`input-text`</a>
 ``` clojure
 (input-text label text)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L213-L216">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L214-L217">Source</a></sub></p>
 
 ## <a name="imgui.ui/input-text-multiline">`input-text-multiline`</a>
 ``` clojure
 (input-text-multiline label text)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L218-L221">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L219-L222">Source</a></sub></p>
 
 ## <a name="imgui.ui/new-line">`new-line`</a>
 ``` clojure
 (new-line)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L245-L246">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L246-L247">Source</a></sub></p>
 
 ## <a name="imgui.ui/pop-id">`pop-id`</a>
 ``` clojure
 (pop-id)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L385-L386">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L386-L387">Source</a></sub></p>
 
 ## <a name="imgui.ui/pop-style-color">`pop-style-color`</a>
 ``` clojure
@@ -204,7 +272,7 @@ Function.
 (pop-style-color n)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L378-L380">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L379-L381">Source</a></sub></p>
 
 ## <a name="imgui.ui/pop-style-var">`pop-style-var`</a>
 ``` clojure
@@ -212,56 +280,56 @@ Function.
 (pop-style-var n)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L305-L307">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L306-L308">Source</a></sub></p>
 
 ## <a name="imgui.ui/progress-bar">`progress-bar`</a>
 ``` clojure
 (progress-bar fraction)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L166-L167">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L167-L168">Source</a></sub></p>
 
 ## <a name="imgui.ui/push-id">`push-id`</a>
 ``` clojure
 (push-id id)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L382-L383">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L383-L384">Source</a></sub></p>
 
 ## <a name="imgui.ui/push-style-color">`push-style-color`</a>
 ``` clojure
 (push-style-color var value)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L372-L376">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L373-L377">Source</a></sub></p>
 
 ## <a name="imgui.ui/push-style-var">`push-style-var`</a>
 ``` clojure
 (push-style-var var value)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L297-L303">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L298-L304">Source</a></sub></p>
 
 ## <a name="imgui.ui/radio-button">`radio-button`</a>
 ``` clojure
 (radio-button {:keys [label active?], :or {active? false}})
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L160-L164">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L161-L165">Source</a></sub></p>
 
 ## <a name="imgui.ui/same-line">`same-line`</a>
 ``` clojure
 (same-line)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L242-L243">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L243-L244">Source</a></sub></p>
 
 ## <a name="imgui.ui/selectable">`selectable`</a>
 ``` clojure
 (selectable label selected?)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L227-L230">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L228-L231">Source</a></sub></p>
 
 ## <a name="imgui.ui/separator">`separator`</a>
 ``` clojure
@@ -269,7 +337,7 @@ Function.
 (separator text)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L238-L240">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L239-L241">Source</a></sub></p>
 
 ## <a name="imgui.ui/set-cursor-pos">`set-cursor-pos`</a>
 ``` clojure
@@ -297,14 +365,14 @@ Function.
 (small-button {:keys [label]})
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L152-L153">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L153-L154">Source</a></sub></p>
 
 ## <a name="imgui.ui/text">`text`</a>
 ``` clojure
 (text s)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L140-L141">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L141-L142">Source</a></sub></p>
 
 ## <a name="imgui.ui/text-link">`text-link`</a>
 ``` clojure
@@ -312,7 +380,7 @@ Function.
 (text-link label url)
 ```
 Function.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L172-L174">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L173-L175">Source</a></sub></p>
 
 ## <a name="imgui.ui/vec2">`vec2`</a>
 ``` clojure
@@ -353,14 +421,14 @@ Macro.
 (with-child attrs & body)
 ```
 Macro.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L129-L136">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L130-L137">Source</a></sub></p>
 
 ## <a name="imgui.ui/with-combo">`with-combo`</a>
 ``` clojure
 (with-combo attrs & body)
 ```
 Macro.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L186-L189">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L187-L190">Source</a></sub></p>
 
 ## <a name="imgui.ui/with-scope">`with-scope`</a>
 ``` clojure
@@ -371,7 +439,7 @@ Macro.
 Supported keys are are :id (see [`push-id`](#imgui.ui/push-id)), :style (see
   [`push-style-var`](#imgui.ui/push-style-var) for options), :color (see [`push-style-color`](#imgui.ui/push-style-color) for
   options), etc.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L388-L400">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L389-L401">Source</a></sub></p>
 
 ## <a name="imgui.ui/with-window">`with-window`</a>
 ``` clojure
@@ -386,4 +454,4 @@ Wrap an expression inside a new window.
   options.
 
   Returns true/false to indicate the window is open/closed.
-<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L89-L102">Source</a></sub></p>
+<p><sub><a href="https://github.com/kylc/jank-imgui/blob/main/src/imgui/ui.jank#L90-L103">Source</a></sub></p>
