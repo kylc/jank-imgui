@@ -36,7 +36,7 @@ static void glfw_error_callback(int error, const char* description)
         height (cpp/int 0)]
     (cpp/glfwGetFramebufferSize window (cpp/& width) (cpp/& height))
     (cpp/glViewport 0 0 width height)
-    (cpp/glClearColor 0.0 0.0 0.0 1.0)
+    (cpp/glClearColor (float r) (float g) (float b) (float a))
     (cpp/glClear cpp/GL_COLOR_BUFFER_BIT)))
 
 (defn- shutdown [^(:* GLFWwindow) window]
@@ -63,7 +63,8 @@ static void glfw_error_callback(int error, const char* description)
   application will re-render at the monitor refresh rate at all
   times."
   [{:keys [name width height clear-color idle-frame-rate show-fps?]
-    :or   {name "" width 200 height 200 clear-color [0.0 0.0 0.0 1.0]}}
+    :or   {name "" width 200 height 200 clear-color [0.0 0.0 0.0 1.0]}
+    :as   opts}
    app]
   (init)
   (let [window* (create-window width height name)
