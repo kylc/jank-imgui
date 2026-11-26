@@ -1,4 +1,4 @@
-(defproject io.github.kylc/jank-imgui "0.1.2"
+(defproject io.github.kylc/jank-imgui "0.1.3-SNAPSHOT"
   :description "Create Dear ImGui GUIs in jank"
   :url "https://github.com/kylc/jank-imgui"
   :license {:name "MPL 2.0"
